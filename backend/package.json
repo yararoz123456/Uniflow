@@ -19,5 +19,8 @@
     "nodemon": "^3.1.14",
     "pg": "^8.23.1",
     "yargs": "^17.7.2"
+  },
+  "allowScripts": {
+    "bcrypt@6.0.0": true
   }
 }
