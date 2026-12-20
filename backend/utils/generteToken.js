@@ -1,6 +1,7 @@
 const jwt=require("jsonwebtoken");
 const generateToken=(user)=>{
     const token=jwt.sign({
+        userId:user.user_id,
         username:user.username,
         role:user.role
     },

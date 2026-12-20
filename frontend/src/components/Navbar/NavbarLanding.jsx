@@ -1,10 +1,10 @@
 import { useNavigate } from 'react-router-dom'
-
 function NavbarLanding() {
     const navigate = useNavigate()
     return (
         <nav className="bg-white shadow-sm p-4">
             <div className="container mx-auto flex justify-between items-center">
+                
                 <button
                     onClick={() => navigate('/login')}
                     className="bg-blue-900 text-white px-6 py-2 rounded-lg font-bold hover:bg-blue-800 transition-colors"

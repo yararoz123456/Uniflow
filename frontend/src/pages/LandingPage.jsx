@@ -14,13 +14,13 @@ export default function LandingPage() {
     {
       id: 2,
       icon: '🔍',
-      tilte: "تتبع الطلبات",
+      title: "تتبع الطلبات",
       body: "تابع حالة طلبك خطوة بخطوة حتى استلامه."
     },
     {
       id: 3,
       icon: '🔔',
-      tilte: "إشعارات فورية",
+      title: "إشعارات فورية",
       body: "سنخبرك فوراً عندما يكون طلبك جاهزاً للاستلام"
     }
 
@@ -45,9 +45,11 @@ export default function LandingPage() {
           ابدأ الآن
         </button>
       </main>
-
+      
       {/* قسم الميزات (Features) */}
+
       <section className="container mx-auto px-4 py-16">
+        <h1></h1>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           {
             features.map((feature) => {
@@ -55,7 +57,7 @@ export default function LandingPage() {
                 <div className="bg-blue-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
                   <span className="text-3xl">{feature.icon}</span>
                 </div>
-                <h3 className="text-xl font-bold text-gray-900 mb-2">{feature.tilte}</h3>
+                <h3 className="text-xl font-bold text-gray-900 mb-2">{feature.title}</h3>
                 <p className="text-gray-600">{feature.body}</p>
               </div>
             })

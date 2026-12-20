@@ -1,5 +1,5 @@
-import { useMutation } from "@tanstack/react-query";
-import { loginUser } from "../api/authService";
+import { useMutation,  useQuery, useQueryClient } from "@tanstack/react-query";
+import { getMe, loginUser } from "../api/authService";
 
 const setAuthToken = (token) => {
   if (token) {
@@ -13,13 +13,14 @@ export const getAuthToken = () => {
 };
 
 export const useLogin = () => {
+  const queryClient=useQueryClient()
   return useMutation({
     mutationFn: loginUser,
     onSuccess: (data) => {
-      if (data?.token) {
-        setAuthToken(data.token);
+      if (data?.data?.token) {
+        setAuthToken(data.data.token);
       }
-      console.log("login successful", data);
+      queryClient.setQueryData(["authUser"],data.data.user)
     },
     onError: (error) => {
       console.log(
@@ -29,3 +30,12 @@ export const useLogin = () => {
     },
   });
 };
+export const useAuth=()=>{
+   return useQuery({
+    queryKey:["authUser"],
+    queryFn:getMe,
+    enabled:!! getAuthToken(),
+    retry:false,
+    staleTime:1000 * 60 *5
+   })
+}

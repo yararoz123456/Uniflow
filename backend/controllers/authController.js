@@ -36,6 +36,30 @@ async function login(req,res,next){
         next(error)
     }
 }
+async function getMe(req, res, next) {
+    try {
+        const { username } = req.user;
+
+        const user = await findUserbyUsername(username);
+
+        if (!user || !user.is_active) {
+            const error = new Error("Account is unavailable");
+            error.status = 401;
+            return next(error);
+        }
+
+        return res.status(200).json({
+            user_id: user.user_id,
+            username: user.username,
+            full_name: user.full_name,
+            role: user.role,
+            must_change_password: user.must_change_password
+        });
+
+    } catch (error) {
+        next(error);
+    }
+}
 // async function resetPassword(req,res,next){
 //     const {university_number,email,national_number}=req.body;
 //     try{
@@ -74,4 +98,5 @@ async function login(req,res,next){
 // }
 module.exports={
     login,
+    getMe
 }

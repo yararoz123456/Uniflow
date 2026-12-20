@@ -1,8 +1,8 @@
 import axios from "axios";
 import { getAuthToken } from "../services/apiHooks/authHook";
-
+const BASE_URL=import.meta.env.VITE_API_BASE_URL
 const api = axios.create({
-  baseURL: "http://localhost:3000/api",
+  baseURL:BASE_URL,
   timeout:10000,
   headers: {
     "Content-Type": "application/json",

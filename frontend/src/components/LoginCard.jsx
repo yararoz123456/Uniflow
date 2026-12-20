@@ -44,7 +44,7 @@ export default function LoginCard() {
           if(!redirectTo){
             return;
           }
-          navigate(redirectTo,{replace:true})
+          navigate(redirectTo || "/unauthorized",{replace:true})
         } 
       }
     );
