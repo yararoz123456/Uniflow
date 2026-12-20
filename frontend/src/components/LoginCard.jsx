@@ -1,25 +1,54 @@
 import { useState } from "react";
 import Input from "./ui/Input";
 import Button from "./ui/Button";
-import { useLogin } from "../hooks/useLogin";
-
+import { useLogin } from "../services/apiHooks/authHook";
+import { useNavigate } from "react-router-dom";
+import { ClipLoader } from "react-spinners"
+import { UserRound } from "lucide-react"
+import { roleRoutes } from "../routes/roleRotes";
 export default function LoginCard() {
   // حالة لإظهار/إخفاء كلمة المرور
   const [showPassword, setShowPassword] = useState(false);
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
-
+  const [errors, setErrors] = useState({})
+  const validateForm = () => {
+    const newErrors = {};
+    if (!username.trim()) {
+      newErrors.username = "اسم المستخدم مطلوب"
+    }
+    if (!password) {
+      newErrors.password = "كلمة المرور مطلوبة"
+    }
+    setErrors(newErrors)
+    return Object.keys(newErrors).length === 0
+  }
   const loginMutation = useLogin();
-
+  const navigate = useNavigate()
   const handleSubmit = (e) => {
     e.preventDefault();
-
-    loginMutation.mutate({
-      username,
-      password,
-    });
+    if (!validateForm()) {
+      return;
+    }
+    const usernameTrim = username.trim()
+    const passwordTrim = password.trim()
+    loginMutation.mutate(
+      {
+        username: usernameTrim,
+        password: passwordTrim,
+      },
+      {
+        onSuccess: (data) =>{
+          const role=data.data.role;
+          const redirectTo=roleRoutes[role]
+          if(!redirectTo){
+            return;
+          }
+          navigate(redirectTo,{replace:true})
+        } 
+      }
+    );
   };
-
   return (
     <div className="w-full max-w-md bg-white rounded-2xl shadow-2xl overflow-hidden">
       {/* الشريط العلوي الأزرق */}
@@ -59,21 +88,25 @@ export default function LoginCard() {
         </h2>
 
         {/* النموذج */}
-        <form onSubmit={handleSubmit}>
+        <form dir="rtl" onSubmit={handleSubmit}>
           {/* حقل اسم المستخدم (بدون أيقونة) */}
           <Input
             id="username"
             label="اسم المستخدم"
-            placeholder="أدخل الرقم الجامعي أو اسم المستخدم"
+            placeholder="أدخل أسم المستخدم "
             value={username}
             onChange={(e) => setUsername(e.target.value)}
+            actionButton={<UserRound />}
           />
-
+          <div className="min-h-2">
+            {errors ? <p className="text-red-400 text-sm text-right mb-1">{errors.username}</p> : ""}
+          </div>
           {/* حقل كلمة المرور (مع زر العين) */}
           <Input
             id="password"
             type={showPassword ? "text" : "password"}
             label="كلمة المرور"
+            dir="ltr"
             placeholder="••••••••"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
@@ -110,6 +143,9 @@ export default function LoginCard() {
               </button>
             }
           />
+          <div className="min-h-5 mb-1">
+            {errors ? <p className="text-red-400 text-sm text-right mb-1">{errors.password}</p> : ""}
+          </div>
 
           {/* رابط نسيت كلمة المرور */}
           <div className="flex justify-start mb-6">
@@ -122,15 +158,20 @@ export default function LoginCard() {
           <Button
             type="submit"
             text={
-              loginMutation.isPending ? "جارٍ تسجيل الدخول..." : "تسجيل الدخول"
+              loginMutation.isPending ?
+                <ClipLoader size={20} color="#ffffff" />
+                : "تسجيل الدخول"
             }
           />
         </form>
         {loginMutation.isError && (
-          <p className="text-red-600 text-sm text-center mt-4">
-            {loginMutation.error.response?.data?.message ||
-              "حدث خطأ أثناء تسجيل الدخول"}
-          </p>
+          <>
+            <p className="text-red-600 text-sm text-center mt-4">
+              {loginMutation.error.response?.data?.message ||
+                "خطأ في أسم المستخدم أو كلمة المرور"}
+            </p>
+          </>
+
         )}
 
         {loginMutation.isSuccess && (
